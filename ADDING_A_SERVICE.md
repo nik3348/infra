@@ -8,8 +8,7 @@ To publish a service on a subdomain you ONLY add labels and run
 
 1. Add a container to any `docker-compose.yml` on this host.
 2. Attach it to the shared `edge` network (external:true).
-3. Add the labels below.
-4. Run `docker compose up -d`.
+3. Add the labels below. 4. Run `docker compose up -d`.
 
 ## Minimal copy-paste snippet
 
@@ -39,8 +38,7 @@ Traefik watches the Docker socket and picks up the router automatically.
 Traefik routes by Host header, so the subdomain must resolve to the tunnel.
 Create ONE wildcard record in Cloudflare (works for any future subdomain):
 
-    Type:  CNAME
-    Name:  *
+    Type:  CNAME    Name:  *
     Target:  <tunnel-uuid>.cfargotunnel.com
     Proxy status:  Proxied (orange cloud)
 
