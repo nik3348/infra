@@ -50,12 +50,35 @@ services:
     image: grafana/grafana:latest
     container_name: grafana
     restart: unless-stopped
-    ports:
-      - "3001:3000"
     environment:
       - GF_SECURITY_ADMIN_USER=admin
+      # ---- Reverse-proxy settings (Traefik -> Cloudflare) ----
+      # Traefik routes Host(`grafana.example.com`) to grafana:3000. Grafana must
+      # be told its PUBLIC url, otherwise it emits absolute links/redirects to
+      # the internal http://grafana:3000 address and causes a redirect loop
+      # behind the proxy.
+      - GF_SERVER_ROOT_URL=https://grafana.example.com
+      - GF_SERVER_DOMAIN=grafana.example.com
+      # All real traffic reaches Grafana over HTTPS (visitor -> Cloudflare ->
+      # tunnel -> Traefik). Traefik sets X-Forwarded-Proto: https on the
+      # websecure entrypoint, and the session cookie must be marked Secure so
+      # it is only ever sent back over HTTPS.
+      - GF_SECURITY_COOKIE_SECURE=true
+      # SameSite=lax allows normal navigation and OAuth redirects while still
+      # blocking cross-site POST CSRF. 'none' is only needed for cross-site
+      # iframes; 'strict' can break OAuth login flows. lax is the sane default.
+      - GF_SECURITY_COOKIE_SAMESITE=lax
     volumes:
       - grafana_data:/var/lib/grafana
+    networks:
+      - default
+      - edge
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.grafana.rule: "Host(`grafana.example.com`)"
+      traefik.http.routers.grafana.entrypoints: "websecure"
+      traefik.http.routers.grafana.tls: "true"
+      traefik.http.services.grafana.loadbalancer.server.port: "3000"
     logging:
       driver: json-file
       options:
@@ -71,3 +94,9 @@ services:
 volumes:
   prometheus_data:
   grafana_data:
+
+# Shared reverse-proxy network, CREATED by the "edge" compose stack.
+networks:
+  edge:
+    external: true
+    name: edge
