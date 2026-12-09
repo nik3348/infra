@@ -8,7 +8,8 @@ To publish a service on a subdomain you ONLY add labels and run
 
 1. Add a container to any `docker-compose.yml` on this host.
 2. Attach it to the shared `edge` network (external:true).
-3. Add the labels below. 4. Run `docker compose up -d`.
+3. Add the labels below.
+4. Run `docker compose up -d`.
 
 ## Minimal copy-paste snippet
 
@@ -30,7 +31,6 @@ networks:
     external: true
     name: edge
 ```
-
 Traefik watches the Docker socket and picks up the router automatically.
 
 ## DNS / Cloudflare requirement
