@@ -32,7 +32,6 @@ networks:
     name: edge
 ```
 Traefik watches the Docker socket and picks up the router automatically.
-
 ## DNS / Cloudflare requirement
 
 Traefik routes by Host header, so the subdomain must resolve to the tunnel.
