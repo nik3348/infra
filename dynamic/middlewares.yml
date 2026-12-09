@@ -1,0 +1,22 @@
+# ============================================================================
+# REPLACE example.com WITH YOUR REAL DOMAIN
+# Dynamic middlewares (file provider, hot-reloaded via watch:true).
+# Attach any of these to a router via Docker labels, e.g.:
+#   traefik.http.routers.<svc>.middlewares: "security-headers@file"
+# ============================================================================
+
+http:
+  middlewares:
+    # Redirect plain HTTP -> HTTPS (attach to a "web" router if you expose one).
+    https-redirect:
+      redirectScheme:
+        scheme: https
+        permanent: true
+
+    # Common security headers for public services.
+    security-headers:
+      headers:
+        frameDeny: true
+        browserXssFilter: true
+        contentTypeNosniff: true
+        referrerPolicy: "strict-origin-when-cross-origin"

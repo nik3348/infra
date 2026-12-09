@@ -1,0 +1,48 @@
+# ============================================================================
+# REPLACE example.com WITH YOUR REAL DOMAIN
+#   This is Traefik's STATIC configuration (read once at startup).
+#   Router rules (Host(`...example.com`)) live in the Docker labels on each
+#   container and in /home/ubuntu/edge/dynamic/ — not in this file.
+# ============================================================================
+
+# ---- EntryPoints ----
+entryPoints:
+  web:
+    address: ":80"          # plain HTTP; used as the cloudflared tunnel origin
+  websecure:
+    address: ":443"         # HTTPS; Traefik serves a self-signed cert, real TLS
+                            # is terminated at Cloudflare in production
+  traefik:
+    address: ":8080"   # dashboard + ping; localhost-only access is enforced by
+                        # the compose port mapping 127.0.0.1:8080:8080 below
+
+# ---- API / Dashboard ----
+# insecure:true serves the API + dashboard on the "traefik" entrypoint above,
+# which is bound to 127.0.0.1 only -> the dashboard is NOT publicly reachable.
+api:
+  dashboard: true
+  insecure: true
+
+# Ping endpoint (on all entrypoints) for the container healthcheck.
+ping: {}
+
+# ---- Providers ----
+providers:
+  docker:
+    # Read-only Docker API via the socket proxy, NOT /var/run/docker.sock.
+    endpoint: "http://docker-socket-proxy:2375"
+    # Containers must opt in with traefik.enable=true (secure default).
+    exposedByDefault: false
+    # Reach containers over the shared "edge" network.
+    network: edge
+  file:
+    directory: "/etc/traefik/dynamic"
+    watch: true
+
+# ---- Logs ----
+log:
+  level: INFO
+
+# Access logs -> stdout, rotated by Docker's json-file driver (see compose).
+accessLog:
+  format: json
