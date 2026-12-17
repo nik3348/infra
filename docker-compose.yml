@@ -14,7 +14,8 @@ services:
   # Exposes the Docker socket to Traefik through a read-only REST proxy.
   # Only the read endpoints Traefik's Docker provider needs are enabled.
   docker-socket-proxy:
-    image: tecnativa/docker-socket-proxy:latest
+    # Pinned 2026-12-17: update deliberately with `docker compose pull` + review
+    image: tecnativa/docker-socket-proxy@sha256:2f1c79c16e1fb537eefaa200fb0a849a2c0356b73222f94cde252fa9de8dcfc4
     container_name: docker-socket-proxy
     restart: unless-stopped
     environment:
@@ -55,7 +56,7 @@ services:
       start_period: 10s
 
   traefik:
-    image: traefik:v3.6
+    image: traefik@sha256:31267173a15b4944e797a76ffd9c419707c8d8b32fe5b610f80cd0cfa05f372d
     container_name: traefik
     restart: unless-stopped
     command:
@@ -90,7 +91,7 @@ services:
   # TUNNEL_TOKEN is supplied via env_file (untracked, mode 600); cloudflared
   # reads it automatically, so the token is never on the command line.
   cloudflared:
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared@sha256:f982e967f083fdb1c6da08954f21e839e117c269f914ec84bfb364f944788cc7
     container_name: cloudflared
     restart: unless-stopped
     command: tunnel --no-autoupdate run
@@ -105,10 +106,22 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+    # Healthcheck = the tunnel actually has live connections to Cloudflare.
+    # The container can be "Up" while the tunnel is disconnected, which takes
+    # the site down with no container appearing broken. `tunnel ready` calls
+    # cloudflared's own /ready endpoint and exits non-zero when not ready.
+    # --metrics is required for the `ready` subcommand to know where to look;
+    # 20241 is the port the running tunnel already binds by default.
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "0.0.0.0:20241", "ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
 
   # Placeholder static site for the apex domain (nicklaijy.com).
   caddy:
-    image: caddy:2-alpine
+    image: caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     container_name: caddy
     restart: unless-stopped
     volumes:
