@@ -133,6 +133,8 @@ services:
       traefik.enable: "true"
       traefik.http.routers.caddy.rule: "Host(`nicklaijy.com`)"
       traefik.http.routers.caddy.entrypoints: "websecure"
+      # Attach the security-headers middleware defined in dynamic/middlewares.yml
+      traefik.http.routers.caddy.middlewares: "security-headers@file"
       traefik.http.routers.caddy.tls: "true"
       traefik.http.services.caddy.loadbalancer.server.port: "80"
     logging:
