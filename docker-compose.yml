@@ -66,6 +66,9 @@ services:
     volumes:
       - ./traefik.yml:/etc/traefik/traefik.yml:ro
       - ./dynamic:/etc/traefik/dynamic:ro
+      # Cloudflare Origin CA cert + key for the cloudflared -> traefik hop.
+      # Mounted read-only; origin.key is mode 600 and gitignored.
+      - ./certs:/etc/traefik/certs:ro
     networks:
       - edge
     depends_on:
