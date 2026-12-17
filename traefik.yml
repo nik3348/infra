@@ -1,24 +1,26 @@
 # ============================================================================
-# REPLACE example.com WITH YOUR REAL DOMAIN
+# Domain is LIVE: nicklaijy.com (Cloudflare Tunnel -> cloudflared -> Traefik)
 #   This is Traefik's STATIC configuration (read once at startup).
-#   Router rules (Host(`...example.com`)) live in the Docker labels on each
+#   Router rules (Host(`...nicklaijy.com`)) live in the Docker labels on each
 #   container and in /home/ubuntu/edge/dynamic/ — not in this file.
+#   No host ports are published; ingress is tunnel-only.
 # ============================================================================
 
 # ---- EntryPoints ----
 entryPoints:
   web:
-    address: ":80"          # plain HTTP; used as the cloudflared tunnel origin
+    address: ":80"          # plain HTTP (container-internal only)
   websecure:
     address: ":443"         # HTTPS; Traefik serves a self-signed cert, real TLS
-                            # is terminated at Cloudflare in production
+                            # is terminated at Cloudflare at the edge. cloudflared
+                            # reaches this at https://traefik:443 with noTLSVerify.
   traefik:
-    address: ":8080"   # dashboard + ping; localhost-only access is enforced by
-                        # the compose port mapping 127.0.0.1:8080:8080 below
+    address: ":8080"   # dashboard + ping; NOT published to the host, reachable
+                        # only inside the container/Docker network
 
 # ---- API / Dashboard ----
 # insecure:true serves the API + dashboard on the "traefik" entrypoint above,
-# which is bound to 127.0.0.1 only -> the dashboard is NOT publicly reachable.
+# which has no published host port -> the dashboard is NOT publicly reachable.
 api:
   dashboard: true
   insecure: true

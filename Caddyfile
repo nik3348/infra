@@ -1,5 +1,5 @@
 # Static site served on the apex domain via Traefik.
-# Traefik routes Host(`example.com`) -> caddy:80 (HTTP, no TLS here).
+# Traefik routes Host(`nicklaijy.com`) -> caddy:80 (HTTP, no TLS here).
 :80 {
 	root * /srv
 	file_server

@@ -1,5 +1,7 @@
 # Adding a new service behind Traefik
 
+Domain is LIVE: `nicklaijy.com`. Public ingress is Cloudflare Tunnel ONLY
+(no host ports are published; Cloudflare terminates TLS at the edge).
 Traefik auto-discovers containers via Docker labels (read-only socket proxy).
 To publish a service on a subdomain you ONLY add labels and run
 `docker compose up -d` — no Traefik/proxy config file edits.
@@ -21,7 +23,7 @@ services:
       - edge
     labels:
       traefik.enable: "true"
-      traefik.http.routers.myapp.rule: "Host(`myapp.example.com`)"
+      traefik.http.routers.myapp.rule: "Host(`myapp.nicklaijy.com`)"
       traefik.http.routers.myapp.entrypoints: "websecure"
       traefik.http.routers.myapp.tls: "true"
       traefik.http.services.myapp.loadbalancer.server.port: "80"
@@ -32,28 +34,20 @@ networks:
     name: edge
 ```
 Traefik watches the Docker socket and picks up the router automatically.
-## DNS / Cloudflare requirement
 
-Traefik routes by Host header, so the subdomain must resolve to the tunnel.
-Create ONE wildcard record in Cloudflare (works for any future subdomain):
+## DNS / Cloudflare (already configured)
 
-    Type:  CNAME    Name:  *
-    Target:  <tunnel-uuid>.cfargotunnel.com
-    Proxy status:  Proxied (orange cloud)
+DNS already exists, proxied (orange cloud), pointing at the tunnel
+`df776f0b-37d3-42f9-989d-45da464173c5`:
 
-Replace `<tunnel-uuid>` with the UUID from Cloudflare Zero Trust > Networks >
-Tunnels. Keep it orange-cloud so Cloudflare terminates TLS.
+    Type: CNAME   Name: nicklaijy.com     Target: df776f0b-37d3-42f9-989d-45da464173c5.cfargotunnel.com
+    Type: CNAME   Name: *.nicklaijy.com   Target: df776f0b-37d3-42f9-989d-45da464173c5.cfargotunnel.com
 
-Then add an ingress rule per hostname in the tunnel config:
+The tunnel ingress (remotely managed in Cloudflare) is ALREADY configured
+for both `nicklaijy.com` and `*.nicklaijy.com` -> `https://traefik:443`
+(originRequest.noTLSVerify: true), plus a catch-all `http_status:404`.
+New subdomains need no Cloudflare changes — just Traefik labels.
 
-```yaml
-ingress:
-  - hostname: myapp.example.com
-    service: https://localhost:443
-    originRequest:
-      noTLSVerify: true
-  - service: http_status:404
-```
-
-(`noTLSVerify` is needed because Traefik's own cert is self-signed — real TLS
-lives at Cloudflare.)
+The `cloudflared` container (in this stack, on the `edge` network) runs the
+tunnel using `TUNNEL_TOKEN` from the untracked `.env`. `noTLSVerify` is needed
+because Traefik's own cert is self-signed — real public TLS lives at Cloudflare.

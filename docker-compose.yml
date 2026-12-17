@@ -1,9 +1,11 @@
 # ============================================================================
-# REPLACE example.com WITH YOUR REAL DOMAIN
-#   - caddy (static site) router uses Host(`example.com`)
-#   - grafana router (in server-monitoring stack) uses Host(`grafana.example.com`)
-#   When you buy a domain, replace "example.com" in:
-#     1. this file (caddy labels)
+# Domain is LIVE: nicklaijy.com (Cloudflare Tunnel -> cloudflared -> Traefik)
+#   - Public ingress is Cloudflare Tunnel ONLY; no host ports are published.
+#   - caddy (static site) router uses Host(`nicklaijy.com`)
+#   - grafana router (in server-monitoring stack) uses Host(`grafana.nicklaijy.com`)
+#   - cloudflared reads TUNNEL_TOKEN from the untracked .env file (env_file)
+#   When adding a service, use the real domain in:
+#     1. this file (labels)
 #     2. /home/ubuntu/server-monitoring/docker-compose.yml (grafana labels + GF_* env)
 #     3. ADDING_A_SERVICE.md
 # ============================================================================
@@ -58,10 +60,9 @@ services:
     restart: unless-stopped
     command:
       - "--configFile=/etc/traefik/traefik.yml"
-    ports:
-      - "80:80"
-      - "443:443"
-      - "127.0.0.1:8080:8080"   # dashboard + ping, localhost only
+    # No published host ports: ingress is tunnel-only (cloudflared -> traefik:443
+    # over the Docker `edge` network). The dashboard/ping entrypoint on :8080 is
+    # reachable inside the container/network only.
     volumes:
       - ./traefik.yml:/etc/traefik/traefik.yml:ro
       - ./dynamic:/etc/traefik/dynamic:ro
@@ -82,7 +83,27 @@ services:
       retries: 3
       start_period: 10s
 
-  # Placeholder static site for the apex domain (example.com).
+  # Cloudflare Tunnel connector: sole public ingress path.
+  # TUNNEL_TOKEN is supplied via env_file (untracked, mode 600); cloudflared
+  # reads it automatically, so the token is never on the command line.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    env_file:
+      - .env
+    networks:
+      - edge
+    depends_on:
+      - traefik
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Placeholder static site for the apex domain (nicklaijy.com).
   caddy:
     image: caddy:2-alpine
     container_name: caddy
@@ -94,7 +115,7 @@ services:
       - edge
     labels:
       traefik.enable: "true"
-      traefik.http.routers.caddy.rule: "Host(`example.com`)"
+      traefik.http.routers.caddy.rule: "Host(`nicklaijy.com`)"
       traefik.http.routers.caddy.entrypoints: "websecure"
       traefik.http.routers.caddy.tls: "true"
       traefik.http.services.caddy.loadbalancer.server.port: "80"

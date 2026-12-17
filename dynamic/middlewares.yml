@@ -1,5 +1,5 @@
 # ============================================================================
-# REPLACE example.com WITH YOUR REAL DOMAIN
+# Domain is LIVE: nicklaijy.com (Cloudflare Tunnel -> cloudflared -> Traefik)
 # Dynamic middlewares (file provider, hot-reloaded via watch:true).
 # Attach any of these to a router via Docker labels, e.g.:
 #   traefik.http.routers.<svc>.middlewares: "security-headers@file"
