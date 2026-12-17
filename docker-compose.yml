@@ -53,12 +53,13 @@ services:
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       # ---- Reverse-proxy settings (Traefik -> Cloudflare) ----
-      # Traefik routes Host(`grafana.example.com`) to grafana:3000. Grafana must
+      # Traefik routes Host(`grafana.nicklaijy.com`) to grafana:3000. Grafana must
       # be told its PUBLIC url, otherwise it emits absolute links/redirects to
       # the internal http://grafana:3000 address and causes a redirect loop
-      # behind the proxy.
-      - GF_SERVER_ROOT_URL=https://grafana.example.com
-      - GF_SERVER_DOMAIN=grafana.example.com
+      # behind the proxy. Public TLS is terminated at Cloudflare; ingress is
+      # tunnel-only (Cloudflare Tunnel -> cloudflared -> Traefik, no host ports).
+      - GF_SERVER_ROOT_URL=https://grafana.nicklaijy.com
+      - GF_SERVER_DOMAIN=grafana.nicklaijy.com
       # All real traffic reaches Grafana over HTTPS (visitor -> Cloudflare ->
       # tunnel -> Traefik). Traefik sets X-Forwarded-Proto: https on the
       # websecure entrypoint, and the session cookie must be marked Secure so
@@ -75,7 +76,7 @@ services:
       - edge
     labels:
       traefik.enable: "true"
-      traefik.http.routers.grafana.rule: "Host(`grafana.example.com`)"
+      traefik.http.routers.grafana.rule: "Host(`grafana.nicklaijy.com`)"
       traefik.http.routers.grafana.entrypoints: "websecure"
       traefik.http.routers.grafana.tls: "true"
       traefik.http.services.grafana.loadbalancer.server.port: "3000"
