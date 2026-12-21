@@ -1,8 +1,1 @@
 *.bak-*
-.env
-.env.*
-
-# Origin TLS private key and CSR — never commit. The public cert
-# (certs/origin.pem) IS tracked; it is not a secret.
-certs/*.key
-certs/*.csr

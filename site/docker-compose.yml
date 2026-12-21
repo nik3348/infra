@@ -1,6 +1,6 @@
 # Apex static site stack (project: site).
 # Traefik (in the parent `edge` stack) routes Host(`nicklaijy.com`) -> caddy:80.
-# Attach to the shared external `edge` network created by /home/ubuntu/edge.
+# Attach to the shared external `edge` network created by ../edge.
 
 services:
   caddy:
@@ -9,7 +9,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./index.html:/srv/index.html:ro
+      - ./html:/srv:ro
     networks:
       - edge
     labels:

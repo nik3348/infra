@@ -4,8 +4,8 @@
 #   - This stack (project `edge`) is the ingress layer: cloudflared, traefik,
 #     docker-socket-proxy. It also creates the shared `edge` Docker network.
 #   - Service stacks live in subfolders of this monorepo:
-#       ./site/        caddy -> Host(`nicklaijy.com`)
-#       ./monitoring/  grafana/prometheus/node-exporter -> Host(`grafana.nicklaijy.com`)
+#       ../site/       caddy -> Host(`nicklaijy.com`)
+#       ../monitoring/ grafana/prometheus/node-exporter -> Host(`grafana.nicklaijy.com`)
 #   - cloudflared reads TUNNEL_TOKEN from the untracked .env file (env_file)
 #   When adding a service, use the real domain in:
 #     1. the service's folder docker-compose.yml (labels)
