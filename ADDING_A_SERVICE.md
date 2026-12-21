@@ -49,5 +49,7 @@ for both `nicklaijy.com` and `*.nicklaijy.com` -> `https://traefik:443`
 New subdomains need no Cloudflare changes — just Traefik labels.
 
 The `cloudflared` container (in this stack, on the `edge` network) runs the
-tunnel using `TUNNEL_TOKEN` from the untracked `.env`. `noTLSVerify` is needed
-because Traefik's own cert is self-signed — real public TLS lives at Cloudflare.
+tunnel using `TUNNEL_TOKEN` from the untracked `.env`. `noTLSVerify` is set on
+that tunnel ingress because Traefik serves a Cloudflare Origin CA certificate
+(`certs/origin.pem`, not publicly trusted by browsers); real public TLS is
+terminated at Cloudflare. See `README.md` for the full request flow.
