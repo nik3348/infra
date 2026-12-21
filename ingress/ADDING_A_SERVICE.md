@@ -12,10 +12,10 @@ New subdomains need no Cloudflare changes — just Traefik labels.
 
 ## Steps
 
-Each service is a folder in this monorepo with its own `docker-compose.yml`
-(see `site/` and `monitoring/`), running as its own Compose project:
+Each service is a folder in this monorepo with its own `compose.yaml`
+(see `portfolio/` and `observability/`), running as its own Compose project:
 
-1. Create `/home/ubuntu/infra/<service>/docker-compose.yml` (or add a container
+1. Create `/home/ubuntu/infra/<service>/compose.yaml` (or add a container
    to an existing service stack's compose).
 2. Attach it to the shared `edge` network (external:true) — see snippet below.
 3. Add the labels below.

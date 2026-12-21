@@ -1,6 +1,6 @@
-# edge — shared ingress stack
+# ingress — shared ingress stack
 
-Compose project `edge`. Owns public ingress for the whole box and creates the
+Compose project `ingress`. Owns public ingress for the whole box and creates the
 shared `edge` Docker network that every service stack attaches to.
 
 ## Services
@@ -13,14 +13,14 @@ shared `edge` Docker network that every service stack attaches to.
 
 ## Files
 
-- `docker-compose.yml` — the three services above; declares network `edge`.
+- `compose.yaml` — the three services above; declares network `edge`.
 - `traefik.yml` — Traefik static config: entrypoints `web :80`,
   `websecure :443`, `traefik :8080` (dashboard/API/ping, internal only); ping;
   Docker provider pointed at `tcp://docker-socket-proxy:2375`.
 - `dynamic/middlewares.yml` — `security-headers@file` middleware + Cloudflare
   Origin CA cert for the `cloudflared → traefik` hop.
 - `certs/origin.pem` — public Origin CA cert (tracked);
-  `certs/origin.key` / `certs/origin.csr` are untracked (`gitignored`).
+  `certs/origin.key` is untracked (`gitignored`).
 - `.env` — `TUNNEL_TOKEN` for cloudflared (untracked, mode 600).
   `.env.example` is the tracked template (see
   [docs/runbooks/rotate-tunnel-token.md](../docs/runbooks/rotate-tunnel-token.md)).
@@ -29,7 +29,7 @@ shared `edge` Docker network that every service stack attaches to.
 ## Operations
 
     cd /home/ubuntu/infra
-    make up            # or: cd edge && docker compose up -d --remove-orphans
+    make up            # or: cd ingress && docker compose up -d --remove-orphans
     make status
     docker logs cloudflared | tail
     docker exec traefik wget -qO- http://127.0.0.1:8080/api/http/routers

@@ -1,7 +1,7 @@
 # Runbook: rotating the Cloudflare Tunnel token
 
 The `cloudflared` connector authenticates with `TUNNEL_TOKEN` in
-`/home/ubuntu/infra/edge/.env` (untracked, mode 600; template is
+`/home/ubuntu/infra/ingress/.env` (untracked, mode 600; template is
 `.env.example`).
 
 ## Rotate
@@ -10,13 +10,13 @@ The `cloudflared` connector authenticates with `TUNNEL_TOKEN` in
    Configure**. Refresh/regenerate the token (a refreshed token invalidates
    the previous one immediately). Copy the full token value for
    `TUNNEL_TOKEN`.
-2. Edit `/home/ubuntu/infra/edge/.env` (keep `chmod 600`):
+2. Edit `/home/ubuntu/infra/ingress/.env` (keep `chmod 600`):
 
        TUNNEL_TOKEN=<new token>
 
 3. Recreate only cloudflared:
 
-       cd /home/ubuntu/infra/edge
+       cd /home/ubuntu/infra/ingress
        docker compose up -d --force-recreate cloudflared
 
 4. Verify:
@@ -35,4 +35,4 @@ The `cloudflared` connector authenticates with `TUNNEL_TOKEN` in
   paste it again (no quotes, single line) and recreate.
 - Rollback: restore the previous token from the Cloudflare dashboard refetch
   (old token is dead after refresh) or from a restic snapshot of
-  `/home/ubuntu/infra/edge/.env`.
+  `/home/ubuntu/infra/ingress/.env`.

@@ -1,21 +1,21 @@
 SHELL := /bin/bash
-STACKS := edge site monitoring
+STACKS := ingress portfolio observability
 
 .PHONY: up status config down logs
 
-# Bring stacks up in dependency order (edge creates the shared `edge` network first).
+# Bring stacks up in dependency order (ingress creates the shared `edge` network first).
 up:
-	@for s in $(STACKS); do echo "==> $$s"; docker compose -f $$s/docker-compose.yml up -d --remove-orphans; done
+	@for s in $(STACKS); do echo "==> $$s"; docker compose -f $$s/compose.yaml up -d --remove-orphans; done
 
 status:
-	@for s in $(STACKS); do echo "==> $$s"; docker compose -f $$s/docker-compose.yml ps; done
+	@for s in $(STACKS); do echo "==> $$s"; docker compose -f $$s/compose.yaml ps; done
 
 config:
-	@for s in $(STACKS); do docker compose -f $$s/docker-compose.yml config -q && echo "$$s: OK"; done
+	@for s in $(STACKS); do docker compose -f $$s/compose.yaml config -q && echo "$$s: OK"; done
 
 # Tear down in reverse order so dependants detach from the shared network first.
 down:
-	@for s in monitoring site edge; do echo "==> $$s"; docker compose -f $$s/docker-compose.yml down; done
+	@for s in observability portfolio ingress; do echo "==> $$s"; docker compose -f $$s/compose.yaml down; done
 
 logs:
 	docker logs -f --tail=100 cloudflared

@@ -1,17 +1,19 @@
 # ============================================================================
 # Domain is LIVE: nicklaijy.com (Cloudflare Tunnel -> cloudflared -> Traefik)
 #   - Public ingress is Cloudflare Tunnel ONLY; no host ports are published.
-#   - This stack (project `edge`) is the ingress layer: cloudflared, traefik,
+#   - This stack (project `ingress`) is the ingress layer: cloudflared, traefik,
 #     docker-socket-proxy. It also creates the shared `edge` Docker network.
-#   - Service stacks live in subfolders of this monorepo:
-#       ../site/       caddy -> Host(`nicklaijy.com`)
-#       ../monitoring/ grafana/prometheus/node-exporter -> Host(`grafana.nicklaijy.com`)
+#   - Service stacks live in sibling folders of this monorepo:
+#       ../portfolio/     caddy -> Host(`nicklaijy.com`)
+#       ../observability/ grafana/prometheus/node-exporter -> Host(`grafana.nicklaijy.com`)
 #   - cloudflared reads TUNNEL_TOKEN from the untracked .env file (env_file)
 #   When adding a service, use the real domain in:
-#     1. the service's folder docker-compose.yml (labels)
+#     1. the service's folder compose.yaml (labels)
 #     2. this file's header / README.md
 #     3. ADDING_A_SERVICE.md
 # ============================================================================
+
+name: ingress
 
 services:
   # Exposes the Docker socket to Traefik through a read-only REST proxy.
@@ -123,7 +125,9 @@ services:
       start_period: 30s
 
 # Shared reverse-proxy network. This stack CREATES it; service stacks
-# (site/, monitoring/) reference it as external:true.
+# (portfolio/, observability/) reference it as external:true. The network is
+# deliberately named `edge` (the perimeter/DMZ network) independent of the
+# project/folder name.
 networks:
   edge:
     name: edge

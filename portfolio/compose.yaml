@@ -1,6 +1,8 @@
-# Apex static site stack (project: site).
-# Traefik (in the parent `edge` stack) routes Host(`nicklaijy.com`) -> caddy:80.
-# Attach to the shared external `edge` network created by ../edge.
+# Portfolio static site stack (project: portfolio).
+# Traefik (in the `ingress` stack) routes Host(`nicklaijy.com`) -> caddy:80.
+# Attach to the shared external `edge` network created by ../ingress.
+
+name: portfolio
 
 services:
   caddy:
@@ -16,7 +18,7 @@ services:
       traefik.enable: "true"
       traefik.http.routers.caddy.rule: "Host(`nicklaijy.com`)"
       traefik.http.routers.caddy.entrypoints: "websecure"
-      # Attach the security-headers middleware defined in ../dynamic/middlewares.yml
+      # Attach the security-headers middleware defined in ../ingress/dynamic/middlewares.yml
       traefik.http.routers.caddy.middlewares: "security-headers@file"
       traefik.http.routers.caddy.tls: "true"
       traefik.http.services.caddy.loadbalancer.server.port: "80"

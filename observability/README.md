@@ -1,6 +1,6 @@
-# monitoring — observability stack
+# observability — observability stack
 
-Compose project `monitoring`. Grafana + Prometheus + node-exporter for the
+Compose project `observability`. Grafana + Prometheus + node-exporter for the
 box. Public access to Grafana only, at `https://grafana.nicklaijy.com` behind
 Cloudflare Access; Prometheus and node-exporter stay internal.
 
@@ -14,26 +14,26 @@ Cloudflare Access; Prometheus and node-exporter stay internal.
 
 Scrape config: `prometheus.yml` (jobs `prometheus` and `node`, 15s interval).
 Grafana env vars (public URL, secure cookies) and Traefik labels live in
-`docker-compose.yml`; `GF_SECURITY_ADMIN_USER=admin` and no password env is
+`compose.yaml`; `GF_SECURITY_ADMIN_USER=admin` and no password env is
 set — the admin password is whatever is stored in Grafana's DB.
 
 ## State
 
 Persistent volumes (created by Compose):
 
-- `monitoring_grafana_data` — `grafana.db` (dashboards, users, datasources,
+- `observability_grafana_data` — `grafana.db` (dashboards, users, datasources,
   plugins) at `/var/lib/grafana`
-- `monitoring_prometheus_data` — TSDB blocks at `/prometheus`
+- `observability_prometheus_data` — TSDB blocks at `/prometheus`
 
 Both are backed up nightly by the `server-backup` cron (03:30 UTC, restic to
 Cloudflare R2; script `~/.hermes/scripts/backup.sh`, retention 7 daily /
 4 weekly / 6 monthly). Restore procedure:
-[docs/runbooks/backup-restore-monitoring.md](../docs/runbooks/backup-restore-monitoring.md).
+[docs/runbooks/backup-restore-observability.md](../docs/runbooks/backup-restore-observability.md).
 
 ## Operations
 
     cd /home/ubuntu/infra && make up
-    cd /home/ubuntu/infra/monitoring && docker compose ps
+    cd /home/ubuntu/infra/observability && docker compose ps
     docker logs grafana | tail
     docker exec prometheus wget -qO- 'http://localhost:9090/api/v1/targets?state=active'
 

@@ -2,7 +2,7 @@
 # Domain is LIVE: nicklaijy.com (Cloudflare Tunnel -> cloudflared -> Traefik)
 #   This is Traefik's STATIC configuration (read once at startup).
 #   Router rules (Host(`...nicklaijy.com`)) live in the Docker labels on each
-#   container and in /home/ubuntu/infra/edge/dynamic/ — not in this file.
+#   container and in /home/ubuntu/infra/ingress/dynamic/ — not in this file.
 #   No host ports are published; ingress is tunnel-only.
 # ============================================================================
 

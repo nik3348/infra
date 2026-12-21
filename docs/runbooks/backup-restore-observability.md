@@ -1,4 +1,4 @@
-# Runbook: backup and restore (monitoring state + config)
+# Runbook: backup and restore (observability state + config)
 
 ## What is backed up, and how
 
@@ -9,37 +9,37 @@ Retention: 7 daily, 4 weekly, 6 monthly.
 
 Included:
 
-- `/home/ubuntu/infra` (compose files, configs, certs, `edge/.env`) —
+- `/home/ubuntu/infra` (compose files, configs, certs, `ingress/.env`) —
   `.git` and `*.bak-*` excluded.
-- Grafana DB: live copy of `monitoring_grafana_data/_data/grafana.db`
+- Grafana DB: live copy of `observability_grafana_data/_data/grafana.db`
   (SQLite WAL; low-write service, copy is close to consistent).
-- Prometheus TSDB: `monitoring_prometheus_data/_data` copied after briefly
+- Prometheus TSDB: `observability_prometheus_data/_data` copied after briefly
   stopping/restarting `prometheus` so the WAL is checkpointed.
 
 Stateful volumes live under `/var/lib/docker/volumes/`:
-`monitoring_grafana_data`, `monitoring_prometheus_data`.
+`observability_grafana_data`, `observability_prometheus_data`.
 
 ## Manual backup check
 
     restic snapshots --tag nightly | tail
-    sudo ls /var/lib/docker/volumes/monitoring_grafana_data/_data/grafana.db
+    sudo ls /var/lib/docker/volumes/observability_grafana_data/_data/grafana.db
 
 ## Restore — config files
 
     restic restore latest --target /tmp/restore \
-      --include /home/ubuntu/infra/edge/.env \
-      --include /home/ubuntu/infra/edge/certs/origin.key
+      --include /home/ubuntu/infra/ingress/.env \
+      --include /home/ubuntu/infra/ingress/certs/origin.key
     # review, then copy into place with correct modes/ownership
-    sudo cp /tmp/restore/home/ubuntu/infra/edge/.env /home/ubuntu/infra/edge/.env
-    sudo chmod 600 /home/ubuntu/infra/edge/.env
+    sudo cp /tmp/restore/home/ubuntu/infra/ingress/.env /home/ubuntu/infra/ingress/.env
+    sudo chmod 600 /home/ubuntu/infra/ingress/.env
 
 For the whole repo: `restic restore latest --target /` (or to a temp dir and
 diff/merge), then `git -C /home/ubuntu/infra status` to see drift.
 
 ## Restore — Grafana DB
 
-    cd /home/ubuntu/infra/monitoring && docker compose down
-    docker run --rm -v monitoring_grafana_data:/v \
+    cd /home/ubuntu/infra/observability && docker compose down
+    docker run --rm -v observability_grafana_data:/v \
       -v /tmp/restore/grafana:/from:ro caddy:2-alpine \
       sh -c 'rm -rf /v/* && cp -a /from/. /v/'
     cd /home/ubuntu/infra && make up
@@ -48,8 +48,8 @@ diff/merge), then `git -C /home/ubuntu/infra status` to see drift.
 
 ## Restore — Prometheus TSDB
 
-    cd /home/ubuntu/infra/monitoring && docker compose down
-    docker run --rm -v monitoring_prometheus_data:/v \
+    cd /home/ubuntu/infra/observability && docker compose down
+    docker run --rm -v observability_prometheus_data:/v \
       -v /tmp/restore/prometheus:/from:ro caddy:2-alpine \
       sh -c 'rm -rf /v/* && cp -a /from/. /v/'
     cd /home/ubuntu/infra && make up
