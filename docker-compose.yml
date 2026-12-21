@@ -1,12 +1,15 @@
 # ============================================================================
 # Domain is LIVE: nicklaijy.com (Cloudflare Tunnel -> cloudflared -> Traefik)
 #   - Public ingress is Cloudflare Tunnel ONLY; no host ports are published.
-#   - caddy (static site) router uses Host(`nicklaijy.com`)
-#   - grafana router (in server-monitoring stack) uses Host(`grafana.nicklaijy.com`)
+#   - This stack (project `edge`) is the ingress layer: cloudflared, traefik,
+#     docker-socket-proxy. It also creates the shared `edge` Docker network.
+#   - Service stacks live in subfolders of this monorepo:
+#       ./site/        caddy -> Host(`nicklaijy.com`)
+#       ./monitoring/  grafana/prometheus/node-exporter -> Host(`grafana.nicklaijy.com`)
 #   - cloudflared reads TUNNEL_TOKEN from the untracked .env file (env_file)
 #   When adding a service, use the real domain in:
-#     1. this file (labels)
-#     2. /home/ubuntu/server-monitoring/docker-compose.yml (grafana labels + GF_* env)
+#     1. the service's folder docker-compose.yml (labels)
+#     2. this file's header / README.md
 #     3. ADDING_A_SERVICE.md
 # ============================================================================
 
@@ -119,38 +122,8 @@ services:
       retries: 3
       start_period: 30s
 
-  # Placeholder static site for the apex domain (nicklaijy.com).
-  caddy:
-    image: caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
-    container_name: caddy
-    restart: unless-stopped
-    volumes:
-      - ./site:/srv:ro
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-    networks:
-      - edge
-    labels:
-      traefik.enable: "true"
-      traefik.http.routers.caddy.rule: "Host(`nicklaijy.com`)"
-      traefik.http.routers.caddy.entrypoints: "websecure"
-      # Attach the security-headers middleware defined in dynamic/middlewares.yml
-      traefik.http.routers.caddy.middlewares: "security-headers@file"
-      traefik.http.routers.caddy.tls: "true"
-      traefik.http.services.caddy.loadbalancer.server.port: "80"
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "-O", "/dev/null", "http://127.0.0.1/"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-
-# Shared reverse-proxy network. This stack CREATES it; other stacks (e.g.
-# server-monitoring) reference it as external:true.
+# Shared reverse-proxy network. This stack CREATES it; service stacks
+# (site/, monitoring/) reference it as external:true.
 networks:
   edge:
     name: edge

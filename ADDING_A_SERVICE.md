@@ -8,10 +8,14 @@ To publish a service on a subdomain you ONLY add labels and run
 
 ## Steps
 
-1. Add a container to any `docker-compose.yml` on this host.
-2. Attach it to the shared `edge` network (external:true).
+Each service is a folder in this monorepo with its own `docker-compose.yml`
+(see `site/` and `monitoring/`), running as its own Compose project:
+
+1. Create `/home/ubuntu/edge/<service>/docker-compose.yml` (or add a container
+   to an existing service stack's compose).
+2. Attach it to the shared `edge` network (external:true) — see snippet below.
 3. Add the labels below.
-4. Run `docker compose up -d`.
+4. Run `docker compose up -d` from that folder.
 
 ## Minimal copy-paste snippet
 

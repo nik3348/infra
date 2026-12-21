@@ -1,0 +1,104 @@
+services:
+  prometheus:
+    # Pinned 2026-12-17: update deliberately with `docker compose pull` + review
+    image: prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    container_name: prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=30d"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "-O", "/dev/null", "http://localhost:9090/-/healthy"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  node-exporter:
+    image: prom/node-exporter@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe
+    container_name: node-exporter
+    restart: unless-stopped
+    pid: host
+    command:
+      - "--path.rootfs=/host"
+      - "--path.procfs=/host/proc"
+      - "--path.sysfs=/host/sys"
+    volumes:
+      - /:/host:ro,rslave
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "-O", "/dev/null", "http://localhost:9100/metrics"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  grafana:
+    image: grafana/grafana@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+    container_name: grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      # ---- Reverse-proxy settings (Traefik -> Cloudflare) ----
+      # Traefik routes Host(`grafana.nicklaijy.com`) to grafana:3000. Grafana must
+      # be told its PUBLIC url, otherwise it emits absolute links/redirects to
+      # the internal http://grafana:3000 address and causes a redirect loop
+      # behind the proxy. Public TLS is terminated at Cloudflare; ingress is
+      # tunnel-only (Cloudflare Tunnel -> cloudflared -> Traefik, no host ports).
+      - GF_SERVER_ROOT_URL=https://grafana.nicklaijy.com
+      - GF_SERVER_DOMAIN=grafana.nicklaijy.com
+      # All real traffic reaches Grafana over HTTPS (visitor -> Cloudflare ->
+      # tunnel -> Traefik). Traefik sets X-Forwarded-Proto: https on the
+      # websecure entrypoint, and the session cookie must be marked Secure so
+      # it is only ever sent back over HTTPS.
+      - GF_SECURITY_COOKIE_SECURE=true
+      # SameSite=lax allows normal navigation and OAuth redirects while still
+      # blocking cross-site POST CSRF. 'none' is only needed for cross-site
+      # iframes; 'strict' can break OAuth login flows. lax is the sane default.
+      - GF_SECURITY_COOKIE_SAMESITE=lax
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - default
+      - edge
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.grafana.rule: "Host(`grafana.nicklaijy.com`)"
+      traefik.http.routers.grafana.entrypoints: "websecure"
+      traefik.http.routers.grafana.tls: "true"
+      traefik.http.services.grafana.loadbalancer.server.port: "3000"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "-O", "/dev/null", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  prometheus_data:
+  grafana_data:
+
+# Shared reverse-proxy network, CREATED by the "edge" compose stack.
+networks:
+  edge:
+    external: true
+    name: edge
