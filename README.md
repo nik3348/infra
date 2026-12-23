@@ -31,10 +31,13 @@ notes below.)
 │   ├── Caddyfile
 │   ├── html/index.html
 │   └── README.md
-└── observability/                   # observability stack (project `observability`)
-    ├── compose.yaml                 # grafana, prometheus, node-exporter
-    ├── prometheus.yml
-    ├── .gitignore
+├── observability/                   # observability stack (project `observability`)
+│   ├── compose.yaml                 # grafana, prometheus, node-exporter
+│   ├── prometheus.yml
+│   ├── .gitignore
+│   └── README.md
+└── t3code/                          # T3 Code coding-agent server (project `t3code`)
+    ├── compose.yaml                 # t3code server, loopback port, T3 Connect access
     └── README.md
 ```
 
@@ -47,10 +50,10 @@ must be up first; `portfolio/` and `observability/` attach to it as
 
 Run from the repo root (order is encoded in the Makefile):
 
-    make up        # ingress first, then portfolio, observability
+    make up        # ingress first, then portfolio, observability, t3code
     make status    # compose ps for each stack
     make config    # validate all compose files
-    make down      # reverse order: observability, portfolio, ingress
+    make down      # reverse order: t3code, observability, portfolio, ingress
     make logs      # follow cloudflared logs (tunnel health)
 
 ## Docs
@@ -62,6 +65,7 @@ Run from the repo root (order is encoded in the Makefile):
   via Traefik labels.
 - [portfolio/README.md](portfolio/README.md), [observability/README.md](observability/README.md)
   — per-stack notes, access, state, operations.
+- [t3code/README.md](t3code/README.md) — T3 Code server, T3 Connect pairing, agents, data.
 - Runbooks: [update-images](docs/runbooks/update-images.md),
   [rotate-tunnel-token](docs/runbooks/rotate-tunnel-token.md),
   [backup-restore-observability](docs/runbooks/backup-restore-observability.md).

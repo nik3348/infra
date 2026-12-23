@@ -13,7 +13,7 @@ move a digest pin — you must look up the new digest and edit the compose file.
        # -> traefik@sha256:<new>
 
 2. Edit the matching `image:` line in the stack's `compose.yaml`
-   (`ingress/`, `portfolio/`, or `observability/`) to the new digest.
+   (`ingress/`, `portfolio/`, `observability/`, or `t3code/`) to the new digest.
 
 3. Recreate just that service and check it:
 

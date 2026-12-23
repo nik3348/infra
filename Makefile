@@ -1,5 +1,5 @@
 SHELL := /bin/bash
-STACKS := ingress portfolio observability
+STACKS := ingress portfolio observability t3code
 
 .PHONY: up status config down logs
 
@@ -15,7 +15,7 @@ config:
 
 # Tear down in reverse order so dependants detach from the shared network first.
 down:
-	@for s in observability portfolio ingress; do echo "==> $$s"; docker compose -f $$s/compose.yaml down; done
+	@for s in t3code observability portfolio ingress; do echo "==> $$s"; docker compose -f $$s/compose.yaml down; done
 
 logs:
 	docker logs -f --tail=100 cloudflared

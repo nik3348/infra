@@ -1,0 +1,37 @@
+# T3 Code server stack (project: t3code).
+# Remote access via native T3 Connect (outbound cloudflared tunnel managed by
+# t3; requires linking to a T3 account — see README.md).
+# The published port is host loopback only for local diagnostics/health checks.
+
+name: t3code
+
+services:
+  t3code:
+    # Pinned 2026-12-21: update deliberately (see docs/runbooks/update-images.md)
+    image: wodby/t3code:0.1.16@sha256:7eb79b7a1ea5d36c9dd6d160b5f31ea536735b8e96b8e66d58efce472c8b71ca
+    container_name: t3code
+    restart: unless-stopped
+    user: "1000:1000"            # image user `node`; /data must be owned 1000:1000
+    ports:
+      - "127.0.0.1:3773:3773"
+    volumes:
+      - /home/ubuntu/t3code-data:/data   # ~/.t3 DB, ~/projects, agent logins, git creds
+    environment:
+      - T3CODE_TELEMETRY_ENABLED=false
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 4g
+    pids_limit: 1024
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3773/.well-known/t3/environment').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
