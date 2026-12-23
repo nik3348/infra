@@ -14,7 +14,7 @@ services:
       args:
         T3_VERSION: "0.1.17"
         CODEX_VERSION: "0.180.0"
-        OPENCODE_VERSION: "1.19.6"
+        OPENCODE_VERSION: "2.6.7"
     image: localhost/t3code:0.1.17
     container_name: t3code
     restart: unless-stopped

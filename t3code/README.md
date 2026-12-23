@@ -15,9 +15,11 @@ CLIs are versioned by us and can be updated in place.
 - **No provider CLIs are baked into `/usr/local`** — that is what made the
   old Wodby image fail in-app updates. On first start the entrypoint installs
   **Codex** (`CODEX_VERSION`, currently `0.180.0`) and **OpenCode**
-  (`OPENCODE_VERSION`, currently `1.19.6`) with npm into the writable volume
-  prefix `/data/.local`, and installs **Claude Code** into the volume in the
-  background.
+  (`OPENCODE_VERSION`, currently `2.6.7`, package `@opencode/cli`) with npm
+  into the writable volume prefix `/data/.local`, and installs **Claude Code**
+  into the volume in the background. OpenCode 1.x (`opencode-ai`) is limited
+  support in T3 Code; the entrypoint replaces a legacy 1.x install with
+  `@opencode/cli` 2.x (which converts the shared OpenCode DB on first run).
 - Entrypoint (`docker-entrypoint.sh`): creates `~/projects`, creates the `t3`
   launcher at `/data/.local/bin/t3` (first in `PATH`), bootstraps missing
   providers, then execs `t3 serve`. Safe to rebuild/recreate; state stays on
@@ -56,9 +58,12 @@ These work without rebuilding the image and persist on
   and recreate the container.
 - **Codex / OpenCode:** T3's in-app Update buttons now work (T3 runs
   `npm install -g --prefix /data/.local ...` as uid 1000). Or manually:
-  `docker exec t3code npm install -g @openai/codex@latest` (same for
-  `opencode-ai@latest`). Binaries land in `/data/.local/bin`. Note: a
-  volume-level launcher overrides a newly baked image version of the same CLI.
+  `docker exec t3code npm install -g @openai/codex@latest` and
+  `docker exec t3code npm install -g @opencode/cli@latest`. Binaries land in
+  `/data/.local/bin`. Note: a volume-level launcher overrides a newly baked
+  image version of the same CLI. T3's Update button upgrades 1.x without
+  switching to 2.x — switch manually with
+  `docker exec t3code npm uninstall -g opencode-ai && docker exec t3code npm install -g @opencode/cli`.
 - **Claude Code:** self-updates in `/data/.local`; reinstall with
   `docker exec t3code install-claude-code`.
 - **Baked versions / base OS:** edit `T3_VERSION` / `CODEX_VERSION` /

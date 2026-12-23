@@ -25,10 +25,17 @@ if ! command -v codex >/dev/null 2>&1; then
         || echo "WARNING: initial Codex CLI install failed; install from the T3 UI later" >&2
 fi
 
-if ! command -v opencode >/dev/null 2>&1; then
-    echo "Installing OpenCode ${OPENCODE_VERSION:-latest} into ${HOME}/.local" >&2
+# OpenCode 2.x ships as @opencode/cli (full T3 support); 1.x (opencode-ai) is only
+# "Limited support" in T3 Code. Bootstrap 2.x, replacing a legacy 1.x install on the volume.
+if [[ ! -d "${HOME}/.local/lib/node_modules/@opencode/cli" ]]; then
+    if command -v opencode >/dev/null 2>&1; then
+        echo "Replacing legacy OpenCode 1.x with @opencode/cli ${OPENCODE_VERSION:-latest}" >&2
+        npm uninstall -g --prefix "${HOME}/.local" opencode-ai || true
+    else
+        echo "Installing OpenCode ${OPENCODE_VERSION:-latest} (@opencode/cli) into ${HOME}/.local" >&2
+    fi
     npm install -g --prefix "${HOME}/.local" --no-fund --no-audit \
-        "opencode-ai@${OPENCODE_VERSION:-latest}" \
+        --allow-scripts=@opencode/cli "@opencode/cli@${OPENCODE_VERSION:-latest}" \
         || echo "WARNING: initial OpenCode install failed; install from the T3 UI later" >&2
 fi
 
