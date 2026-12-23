@@ -2,8 +2,7 @@
 
 External images in the stacks are pinned by `@sha256:...` digest (with a
 comment saying "update deliberately"). A plain `docker compose pull` will not
-move a digest pin — you must look up the new digest and edit the compose file.
-(`t3code/` is built locally from its `Dockerfile` — see the note at the bottom.)
+moves a digest pin — you must look up the new digest and edit the compose file.
 
 ## Procedure (per service)
 
@@ -44,11 +43,3 @@ Revert the compose change and re-run `docker compose up -d --force-recreate
 - After a major Grafana upgrade, check dashboards in the UI and the volume
   `observability_grafana_data` still holds the DB (see
   `backup-restore-observability.md` if a restore is needed).
-- **t3code (local build):** bump `T3_VERSION` / `CODEX_VERSION` /
-  `OPENCODE_VERSION` under `services.t3code.build.args` in `t3code/compose.yaml`
-  (and the `node:` base digest in `t3code/Dockerfile` if desired), then
-  `make build && docker compose -f t3code/compose.yaml up -d`. Note a volume
-  launcher from an earlier `t3 update` at
-  `/home/ubuntu/t3code-data/.local/bin/t3` takes precedence over the baked
-  T3 version — remove it (sudo) and recreate to fall back to the image pin.
-  Codex/OpenCode can also be updated in place from the T3 UI.

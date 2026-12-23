@@ -64,11 +64,9 @@ future services`.
 | `grafana.nicklaijy.com` | grafana   | 3000 | `observability` | Cloudflare Access gated                                            |
 
 Prometheus and node-exporter are internal to `observability` only (Prometheus
-bound to `127.0.0.1:9090`, not routed through Traefik). `t3code` is not routed
-either: it binds host loopback `127.0.0.1:3773` only and is reached remotely
-through its own T3 Connect tunnel (outbound `cloudflared` managed by `t3`).
-Host-level listeners besides SSH are `127.0.0.1:9090` (Prometheus) and
-`127.0.0.1:3773` (t3code).
+bound to `127.0.0.1:9090`, not routed through Traefik). Host-level listeners
+besides SSH are `127.0.0.1:9090` (Prometheus) and `127.0.0.1:3773` (T3 Code,
+run natively on the host via `t3 service install` — not managed by this repo).
 
 ## Stacks and networks
 
@@ -77,14 +75,11 @@ Host-level listeners besides SSH are `127.0.0.1:9090` (Prometheus) and
 | `ingress/`        | `ingress`          | `cloudflared`, `traefik`, `docker-socket-proxy` | none (config + `ingress/.env` + certs on disk)                    |
 | `portfolio/`      | `portfolio`        | `caddy`                                  | none                                                                  |
 | `observability/`  | `observability`    | `grafana`, `prometheus`, `node-exporter` | `observability_grafana_data`, `observability_prometheus_data` (TSDB, 30d retention) |
-| `t3code/`         | `t3code`           | `t3code` (T3 Code server, local Dockerfile) | bind mount `/home/ubuntu/t3code-data` → `/data` (projects, `.t3` DB, `.local` tools, agent logins; not backed up — projects use git) |
 
 Each folder is its own Compose project (project name = folder name). The
 `ingress` project **creates** the shared user-defined bridge network `edge`;
 `portfolio` and `observability` reference it as `external: true` and must come up
-after it (`make up` handles the ordering). `t3code` is standalone: its own
-private network, no `edge` attachment, no Traefik labels, loopback-only port
-`127.0.0.1:3773`, remote access via T3 Connect (see `t3code/README.md`).
+after it (`make up` handles the ordering).
 
 ## Operations
 
