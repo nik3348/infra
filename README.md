@@ -37,7 +37,11 @@ notes below.)
 │   ├── .gitignore
 │   └── README.md
 └── t3code/                          # T3 Code coding-agent server (project `t3code`)
-    ├── compose.yaml                 # t3code server, loopback port, T3 Connect access
+    ├── Dockerfile                   # node base + pinned t3; providers bootstrap to /data/.local
+    ├── compose.yaml                 # build + loopback port, T3 Connect access
+    ├── docker-entrypoint.sh         # volume prep, launcher, provider bootstrap
+    ├── install-claude-code          # background Claude Code installer
+    ├── t3-pairing-link              # pairing-link helper
     └── README.md
 ```
 
@@ -50,7 +54,8 @@ must be up first; `portfolio/` and `observability/` attach to it as
 
 Run from the repo root (order is encoded in the Makefile):
 
-    make up        # ingress first, then portfolio, observability, t3code
+    make build     # build the local t3code image (also done by make up)
+    make up        # build t3code, then ingress first, then portfolio, observability, t3code
     make status    # compose ps for each stack
     make config    # validate all compose files
     make down      # reverse order: t3code, observability, portfolio, ingress

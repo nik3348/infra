@@ -77,7 +77,7 @@ Host-level listeners besides SSH are `127.0.0.1:9090` (Prometheus) and
 | `ingress/`        | `ingress`          | `cloudflared`, `traefik`, `docker-socket-proxy` | none (config + `ingress/.env` + certs on disk)                    |
 | `portfolio/`      | `portfolio`        | `caddy`                                  | none                                                                  |
 | `observability/`  | `observability`    | `grafana`, `prometheus`, `node-exporter` | `observability_grafana_data`, `observability_prometheus_data` (TSDB, 30d retention) |
-| `t3code/`         | `t3code`           | `t3code` (T3 Code server)                | bind mount `/home/ubuntu/t3code-data` → `/data` (projects, `.t3` DB, agent logins; not backed up — projects use git) |
+| `t3code/`         | `t3code`           | `t3code` (T3 Code server, local Dockerfile) | bind mount `/home/ubuntu/t3code-data` → `/data` (projects, `.t3` DB, `.local` tools, agent logins; not backed up — projects use git) |
 
 Each folder is its own Compose project (project name = folder name). The
 `ingress` project **creates** the shared user-defined bridge network `edge`;

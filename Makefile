@@ -1,11 +1,16 @@
 SHELL := /bin/bash
 STACKS := ingress portfolio observability t3code
 
-.PHONY: up status config down logs
+.PHONY: up build status config down logs
 
-# Bring stacks up in dependency order (ingress creates the shared `edge` network first).
+# Build the locally defined t3code image first (no-op when cached/unchanged),
+# then bring stacks up in dependency order (ingress creates the shared `edge` network first).
 up:
+	@docker compose -f t3code/compose.yaml build
 	@for s in $(STACKS); do echo "==> $$s"; docker compose -f $$s/compose.yaml up -d --remove-orphans; done
+
+build:
+	docker compose -f t3code/compose.yaml build
 
 status:
 	@for s in $(STACKS); do echo "==> $$s"; docker compose -f $$s/compose.yaml ps; done
