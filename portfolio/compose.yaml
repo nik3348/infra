@@ -7,7 +7,7 @@ name: portfolio
 services:
   caddy:
     # Astro site + Caddyfile baked in; source: github.com/nik3348/portfolio
-    image: ghcr.io/nik3348/portfolio@sha256:28f2a78ec22a9323fe6cbe2210464c18b154320285129c1aead3658b6d7e6b8c
+    image: ghcr.io/nik3348/portfolio@sha256:0b2028a80e50aa81ba0a8839f9829452ca834b0568ddd7109b581aeda38437a5
     container_name: caddy
     restart: unless-stopped
     networks:
