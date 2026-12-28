@@ -23,10 +23,11 @@ moves a digest pin — you must look up the new digest and edit the compose file
        docker logs <container> | tail
 
    For ingress changes (`traefik`, `cloudflared`) also verify public service:
-   `curl -sI https://nicklaijy.com | head -1` (expect 200) and
-   `curl -s -o /dev/null -w '%{http_code}\n' https://grafana.nicklaijy.com`
-   (expect 302 to Cloudflare Access). Traefik routers:
+   `curl -sI https://nicklaijy.com | head -1` (expect 200). Traefik routers:
    `docker exec traefik wget -qO- http://127.0.0.1:8080/api/http/routers`.
+   For observability changes verify on the tailnet instead:
+   `curl -s http://100.127.233.71:3000/api/health` (expect `database: ok`)
+   and `curl -s http://100.127.233.71:9090/-/healthy`.
 
 4. Commit the compose bump and push (`git -C /home/ubuntu/infra commit`,
    `git push`).

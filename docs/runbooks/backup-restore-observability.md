@@ -56,4 +56,5 @@ diff/merge), then `git -C /home/ubuntu/infra status` to see drift.
 
 Verify afterwards: `docker compose ps` all healthy, Prometheus targets `up`
 (`docker exec prometheus wget -qO- 'http://localhost:9090/api/v1/targets?state=active'`),
-Grafana 302s to Cloudflare Access, apex returns 200.
+Grafana answers on the tailnet (`curl http://100.127.233.71:3000/api/health`),
+apex returns 200.

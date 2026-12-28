@@ -5,7 +5,7 @@
 #     docker-socket-proxy. It also creates the shared `edge` Docker network.
 #   - Service stacks live in sibling folders of this monorepo:
 #       ../portfolio/     caddy -> Host(`nicklaijy.com`)
-#       ../observability/ grafana/prometheus/node-exporter -> Host(`grafana.nicklaijy.com`)
+#       ../observability/ tailnet-only (no Traefik route; see ../observability/compose.yaml)
 #   - cloudflared reads TUNNEL_TOKEN from the untracked .env file (env_file)
 #   When adding a service, use the real domain in:
 #     1. the service's folder compose.yaml (labels)

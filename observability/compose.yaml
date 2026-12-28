@@ -10,7 +10,10 @@ services:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
     ports:
-      - "127.0.0.1:9090:9090"
+      # Tailnet-only: bound to this node's Tailscale IPv4 (flagship), so it is
+      # reachable only over the tailscale0/WireGuard interface — never via the
+      # public host IP and never via Cloudflare Tunnel/Traefik.
+      - "100.127.233.71:9090:9090"
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.retention.time=30d"
@@ -55,34 +58,31 @@ services:
     restart: unless-stopped
     environment:
       - GF_SECURITY_ADMIN_USER=admin
-      # ---- Reverse-proxy settings (Traefik -> Cloudflare) ----
-      # Traefik routes Host(`grafana.nicklaijy.com`) to grafana:3000. Grafana must
-      # be told its PUBLIC url, otherwise it emits absolute links/redirects to
-      # the internal http://grafana:3000 address and causes a redirect loop
-      # behind the proxy. Public TLS is terminated at Cloudflare; ingress is
-      # tunnel-only (Cloudflare Tunnel -> cloudflared -> Traefik, no host ports).
-      - GF_SERVER_ROOT_URL=https://grafana.nicklaijy.com
-      - GF_SERVER_DOMAIN=grafana.nicklaijy.com
-      # All real traffic reaches Grafana over HTTPS (visitor -> Cloudflare ->
-      # tunnel -> Traefik). Traefik sets X-Forwarded-Proto: https on the
-      # websecure entrypoint, and the session cookie must be marked Secure so
-      # it is only ever sent back over HTTPS.
-      - GF_SECURITY_COOKIE_SECURE=true
+      # ---- Tailnet-only access (no Cloudflare / Traefik) ----
+      # Grafana is published only on this node's Tailscale IPv4 (see ports
+      # below): reachable from tailnet devices at
+      # http://flagship.tail6d0584.ts.net:3000 over the encrypted WireGuard
+      # tunnel, and from nowhere else. It has no Traefik labels and is not on
+      # the `edge` network, so Cloudflare Tunnel/Access cannot reach it.
+      - GF_SERVER_ROOT_URL=http://flagship.tail6d0584.ts.net:3000
+      - GF_SERVER_DOMAIN=flagship.tail6d0584.ts.net
+      # Traffic is plain HTTP, but only inside the WireGuard tunnel (plus
+      # Grafana's own login). A Secure cookie would not be sent back over
+      # HTTP and would break login, so it stays off.
+      - GF_SECURITY_COOKIE_SECURE=false
       # SameSite=lax allows normal navigation and OAuth redirects while still
       # blocking cross-site POST CSRF. 'none' is only needed for cross-site
       # iframes; 'strict' can break OAuth login flows. lax is the sane default.
       - GF_SECURITY_COOKIE_SAMESITE=lax
+    ports:
+      # Tailnet-only bind (see comment above). If this node is re-enrolled in
+      # Tailscale and gets a new IPv4, update this address (and the
+      # GF_SERVER_ROOT_URL above) to match `tailscale ip -4`.
+      - "100.127.233.71:3000:3000"
     volumes:
       - grafana_data:/var/lib/grafana
     networks:
       - default
-      - edge
-    labels:
-      traefik.enable: "true"
-      traefik.http.routers.grafana.rule: "Host(`grafana.nicklaijy.com`)"
-      traefik.http.routers.grafana.entrypoints: "websecure"
-      traefik.http.routers.grafana.tls: "true"
-      traefik.http.services.grafana.loadbalancer.server.port: "3000"
     logging:
       driver: json-file
       options:
@@ -99,8 +99,6 @@ volumes:
   prometheus_data:
   grafana_data:
 
-# Shared reverse-proxy network, CREATED by the `ingress` stack.
-networks:
-  edge:
-    external: true
-    name: edge
+# No networks block: this stack is deliberately NOT on the shared `edge`
+# reverse-proxy network. Grafana/Prometheus are tailnet-only (host ports bound
+# to the Tailscale IPv4 above) and talk to each other on the default network.

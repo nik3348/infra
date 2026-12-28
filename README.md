@@ -2,7 +2,7 @@
 
 Configuration for the Oracle Cloud box serving `nicklaijy.com`: Cloudflare
 Tunnel → Traefik → per-service Compose stacks. (This repository is currently
-hosted at `github.com/nik3348/monitoring`; the repo is public — see hygiene
+hosted at `github.com/nik3348/infra`; the repo is public — see hygiene
 notes below.)
 
 ## Layout
@@ -40,8 +40,9 @@ notes below.)
 
 Each folder is an independent Compose project. `ingress/` creates the shared
 `edge` network (named by role — the perimeter network — not by project) and
-must be up first; `portfolio/` and `observability/` attach to it as
-`external: true`.
+must be up first; `portfolio/` attaches to it as `external: true`.
+`observability/` is deliberately off `edge`: Grafana/Prometheus are
+tailnet-only.
 
 ## Quick start
 

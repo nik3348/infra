@@ -12,13 +12,15 @@ flowchart LR
     TUN -->|outbound-only connector| CFD[cloudflared<br/>ingress stack]
     CFD -->|https://traefik:443<br/>Origin CA cert, noTLSVerify| TR[traefik<br/>ingress stack]
     TR -->|Host nicklaijy.com| CADDY[caddy :80<br/>portfolio stack]
-    TR -->|Host grafana.nicklaijy.com| GRAF[grafana :3000<br/>observability stack]
     TR -. Docker provider<br/>via socket proxy .-> DSU[(docker.sock read-only)]
+    TS[tailnet device] -->|WireGuard<br/>http://flagship.tail6d0584.ts.net:3000| GRAF[grafana :3000<br/>observability stack]
+    TS -->|WireGuard<br/>http://flagship.tail6d0584.ts.net:9090| PROM[prometheus :9090<br/>observability stack]
 ```
 
 Text form: `Browser → Cloudflare (TLS) → Cloudflare Tunnel → cloudflared →
-Traefik :443 → container chosen by Traefik router labels → Caddy / Grafana /
-future services`.
+Traefik :443 → container chosen by Traefik router labels → Caddy / future
+services`. Observability is **off** this path entirely: tailnet devices reach
+Grafana/Prometheus directly over WireGuard on the node's Tailscale IP.
 
 ## DNS and Cloudflare Tunnel
 
@@ -37,9 +39,12 @@ future services`.
 - Traefik's cert on the `cloudflared → traefik` hop is a Cloudflare Origin CA
   cert (`ingress/certs/origin.pem`, key `origin.key` untracked). Browsers never
   see it; public TLS is terminated at Cloudflare.
-- `grafana.nicklaijy.com` additionally sits behind Cloudflare Access
-  (`voidstack.cloudflareaccess.com`), which redirects before traffic reaches
-  Grafana.
+- Grafana/Prometheus are **not** published via Cloudflare at all: no Traefik
+  router, no `edge` network attachment, ports bound only to the node's
+  Tailscale IPv4 (`100.127.233.71`, `flagship.tail6d0584.ts.net`). Reached
+  only from tailnet devices over WireGuard. (`grafana.nicklaijy.com` now
+  404s at Traefik; its Cloudflare Access application was deleted via the
+  Cloudflare API MCP.)
 
 ## Traefik / ingress stack
 
@@ -60,13 +65,20 @@ future services`.
 
 | Host                    | Container | Port | Stack        | Notes                                                              |
 |-------------------------|-----------|------|--------------|--------------------------------------------------------------------|
-| `nicklaijy.com`         | caddy     | 80   | `portfolio`       | Static placeholder page (`portfolio/html/index.html`), `security-headers@file` |
-| `grafana.nicklaijy.com` | grafana   | 3000 | `observability` | Cloudflare Access gated                                            |
+| `nicklaijy.com`         | caddy     | 80   | `portfolio`       | Astro site image (`ghcr.io/nik3348/portfolio`), `security-headers@file` |
 
-Prometheus and node-exporter are internal to `observability` only (Prometheus
-bound to `127.0.0.1:9090`, not routed through Traefik). Host-level listeners
-besides SSH are `127.0.0.1:9090` (Prometheus) and `127.0.0.1:3773` (T3 Code,
-run natively on the host via `t3 service install` — not managed by this repo).
+Tailnet-only (not routed through Traefik/Cloudflare; bound to
+`100.127.233.71` on the host):
+
+| Host                                       | Container  | Port | Stack           | Notes                         |
+|--------------------------------------------|------------|------|-----------------|-------------------------------|
+| `flagship.tail6d0584.ts.net:3000`          | grafana    | 3000 | `observability` | Grafana login still applies   |
+| `flagship.tail6d0584.ts.net:9090`          | prometheus | 9090 | `observability` | Metrics TSDB                  |
+
+node-exporter is internal to `observability` only. Host-level listeners
+besides SSH are `100.127.233.71:3000` (Grafana), `100.127.233.71:9090`
+(Prometheus) and `127.0.0.1:3773` (T3 Code, run natively on the host via
+`t3 service install` — not managed by this repo).
 
 ## Stacks and networks
 
@@ -78,8 +90,8 @@ run natively on the host via `t3 service install` — not managed by this repo).
 
 Each folder is its own Compose project (project name = folder name). The
 `ingress` project **creates** the shared user-defined bridge network `edge`;
-`portfolio` and `observability` reference it as `external: true` and must come up
-after it (`make up` handles the ordering).
+`portfolio` references it as `external: true` and must come up after it
+(`make up` handles the ordering). `observability` is not on `edge` (tailnet-only).
 
 ## Operations
 
