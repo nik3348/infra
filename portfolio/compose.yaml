@@ -6,12 +6,11 @@ name: portfolio
 
 services:
   caddy:
-    image: caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    # Astro site + Caddyfile baked in; source: github.com/nik3348/nik3348.github.io
+    # shortcut: built locally on this host, pin the GHCR digest once CI publishes arm64.
+    image: ghcr.io/nik3348/portfolio:2c11664867226db016c4eb56ce7ec709b097f69c
     container_name: caddy
     restart: unless-stopped
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./html:/srv:ro
     networks:
       - edge
     labels:
