@@ -2,7 +2,7 @@
 
 Compose project `portfolio`. Serves the Astro portfolio at
 `https://nicklaijy.com` via Caddy, routed by Traefik in the `ingress` stack.
-Source: <https://github.com/nik3348/nik3348.github.io>.
+Source: <https://github.com/nik3348/portfolio>.
 
 ## Files
 

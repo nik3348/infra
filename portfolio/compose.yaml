@@ -6,9 +6,8 @@ name: portfolio
 
 services:
   caddy:
-    # Astro site + Caddyfile baked in; source: github.com/nik3348/nik3348.github.io
-    # shortcut: built locally on this host, pin the GHCR digest once CI publishes arm64.
-    image: ghcr.io/nik3348/portfolio:2c11664867226db016c4eb56ce7ec709b097f69c
+    # Astro site + Caddyfile baked in; source: github.com/nik3348/portfolio
+    image: ghcr.io/nik3348/portfolio@sha256:628b3995bce2f1f17ee780df81a26b7b74f5a8f3809aeaa7369c5bb19d9a09ac
     container_name: caddy
     restart: unless-stopped
     networks:
