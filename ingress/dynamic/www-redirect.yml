@@ -1,0 +1,16 @@
+# Redirect www.nicklaijy.com -> nicklaijy.com, keeping the path and query.
+http:
+  routers:
+    www-redirect:
+      rule: "Host(`www.nicklaijy.com`)"
+      entryPoints: ["websecure"]
+      middlewares: ["www-to-apex"]
+      service: "noop@internal"
+      tls: {}
+
+  middlewares:
+    www-to-apex:
+      redirectRegex:
+        regex: "^https?://www\\.nicklaijy\\.com/(.*)"
+        replacement: "https://nicklaijy.com/${1}"
+        permanent: true
