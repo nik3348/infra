@@ -77,8 +77,16 @@ Tailnet-only (not routed through Traefik/Cloudflare; bound to
 
 node-exporter is internal to `observability` only. Host-level listeners
 besides SSH are `100.127.233.71:3000` (Grafana), `100.127.233.71:9090`
-(Prometheus) and `127.0.0.1:3773` (T3 Code, run natively on the host via
-`t3 service install` — not managed by this repo).
+(Prometheus) and these, which run natively and are not managed by this repo:
+
+- T3 Code (`t3 service install`): `127.0.0.1:3773` and `100.127.233.71:3773`.
+  It also runs its own `cloudflared` tunnel (`*.t3coderelay.com`), so it is
+  reachable from the internet independently of the ingress stack.
+- Plateful connector (user service `plateful-connector`, repo `~/plateful`):
+  `100.127.233.71:8787`, bearer token required.
+
+The `whatsgoingon-db-1` Postgres container (also not in this repo) listens on
+`127.0.0.1:5432` only.
 
 ## Stacks and networks
 

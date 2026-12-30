@@ -2,8 +2,8 @@
 
 ## What is backed up, and how
 
-A nightly no-agent cron `server-backup` (03:30 UTC) runs
-`~/.hermes/scripts/backup.sh`: restic to a Cloudflare R2 bucket
+A nightly T3 Code scheduled task (03:30 UTC) runs
+`hedgy run -- ~/hedgy/scripts/backup.sh`: restic to a Cloudflare R2 bucket
 (`server-backups`), credentials in `~/.restic-env` (mode 600, not in repo).
 Retention: 7 daily, 4 weekly, 6 monthly.
 

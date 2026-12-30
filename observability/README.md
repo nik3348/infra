@@ -41,8 +41,8 @@ Persistent volumes (created by Compose):
   plugins) at `/var/lib/grafana`
 - `observability_prometheus_data` — TSDB blocks at `/prometheus`
 
-Both are backed up nightly by the `server-backup` cron (03:30 UTC, restic to
-Cloudflare R2; script `~/.hermes/scripts/backup.sh`, retention 7 daily /
+Both are backed up nightly by a T3 Code scheduled task (03:30 UTC, restic to
+Cloudflare R2; script `~/hedgy/scripts/backup.sh`, retention 7 daily /
 4 weekly / 6 monthly). Restore procedure:
 [docs/runbooks/backup-restore-observability.md](../docs/runbooks/backup-restore-observability.md).
 
